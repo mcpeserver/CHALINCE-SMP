@@ -1,0 +1,6 @@
+{
+  "name": "ChaliceSMP Landing Page",
+  "description": "Landing Page informatif dan interaktif untuk server Minecraft Survival War ChaliceSMP, dengan detail akses server Java/Bedrock, peraturan, dan media sosial resmi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
