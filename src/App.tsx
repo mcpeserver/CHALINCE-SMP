@@ -9,7 +9,9 @@ import {
   BookOpen, 
   Users, 
   Check, 
-  PhoneCall 
+  PhoneCall,
+  ExternalLink,
+  Globe
 } from 'lucide-react';
 import { siteConfig } from './config/site';
 
@@ -25,6 +27,36 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [navbarCopied, setNavbarCopied] = useState(false);
+
+  const [devConfig, setDevConfig] = useState({
+    name: "Ran Dev",
+    whatsapp: "0895602592430",
+    portfolio: "https://sfl.gl/x2ic",
+    communityName: "Ran Dev Community",
+    communityWebsite: "https://community.randev.com",
+    communityDiscord: "https://discord.gg/9KUN2byKRM"
+  });
+
+  // Fetch developer API config
+  useEffect(() => {
+    fetch("https://raw.githubusercontent.com/mcpeserver/MyAPI/main/config.json")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data) {
+          setDevConfig({
+            name: data.name || "Ran Dev",
+            whatsapp: data.contact?.whatsapp || data.contact?.phone || "0895602592430",
+            portfolio: data.website?.portfolio || "https://sfl.gl/x2ic",
+            communityName: data.community?.name || "Ran Dev Community",
+            communityWebsite: data.community?.website || "https://community.randev.com",
+            communityDiscord: data.community?.discord || "https://discord.gg/9KUN2byKRM"
+          });
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to load developer config:", err);
+      });
+  }, []);
 
   // Monitor scroll for header background, scroll progress, and back to top button
   useEffect(() => {
@@ -89,19 +121,35 @@ export default function App() {
       <header className="fixed top-0 left-0 right-0 z-30 flex flex-col">
         {/* TOP WATERMARK BAR */}
         <div className="w-full bg-gradient-to-r from-red-950 via-purple-950 to-blue-950 text-white py-2 px-4 text-center border-b border-white/5 relative z-40">
-          <div className="max-w-7xl mx-auto flex items-center justify-center gap-3 text-xs md:text-sm font-medium">
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-x-6 gap-y-1.5 text-xs font-medium">
             <p className="text-gray-200">
-              Developed by <span className="text-white font-bold">{siteConfig.developer.name}</span> (WhatsApp: <a href={`https://wa.me/${siteConfig.developer.whatsapp}`} target="_blank" rel="noopener noreferrer" className="underline hover:text-red-400 font-bold tracking-wide transition-colors">{siteConfig.developer.whatsapp}</a>)
+              Developed by <span className="text-white font-bold">{devConfig.name}</span> (WhatsApp: <a href={`https://wa.me/${devConfig.whatsapp}`} target="_blank" rel="noopener noreferrer" className="underline hover:text-red-400 font-bold tracking-wide transition-colors">{devConfig.whatsapp}</a>)
             </p>
-            <a
-              href={`https://wa.me/${siteConfig.developer.whatsapp}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[11px] font-bold text-red-400 hover:text-white ml-2 transition-colors shrink-0 group"
-            >
-              <PhoneCall className="w-3.5 h-3.5 group-hover:scale-110 transition-transform" />
-              <span>Hubungi Kami</span>
-            </a>
+            <div className="flex items-center gap-4 text-[11px] font-bold">
+              <a 
+                href={devConfig.portfolio}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-sky-400 hover:text-sky-300 transition-colors group"
+                title="Lihat Website Server Lain"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
+                <span>Web Server Lain</span>
+                <ExternalLink className="w-3 h-3 opacity-70 group-hover:translate-x-0.5 transition-transform" />
+              </a>
+              <span className="text-white/20">|</span>
+              <a 
+                href={devConfig.communityWebsite}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-purple-400 hover:text-purple-300 transition-colors group"
+                title="Website Komunitas Developer"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-purple-400 shrink-0" />
+                <span>Komunitas Developer</span>
+                <ExternalLink className="w-3 h-3 opacity-70 group-hover:translate-x-0.5 transition-transform" />
+              </a>
+            </div>
           </div>
         </div>
 
@@ -288,14 +336,73 @@ export default function App() {
             ChaliceSMP adalah server Minecraft independen dan tidak memiliki asosiasi resmi dengan Mojang AB atau Microsoft Corporation.
           </p>
 
-          {/* Core Footer Watermark representing RAN DEV */}
-          <div className="py-4 px-6 rounded-2xl border border-red-900/30 bg-red-950/15 max-w-xl w-full">
-            <p className="text-xs md:text-sm text-gray-400 font-medium">
-              Website dikembangkan oleh <span className="text-white font-bold">{siteConfig.developer.name}</span> (WhatsApp: <a href={`https://wa.me/${siteConfig.developer.whatsapp}`} target="_blank" rel="noopener noreferrer" className="text-red-400 hover:text-red-300 font-bold tracking-wide underline transition-all">{siteConfig.developer.whatsapp}</a>)
-            </p>
-            <p className="text-[11px] text-gray-500 font-sans mt-1">
-              {siteConfig.developer.pitch}
-            </p>
+          {/* Developer & Community Hub - Clean, Separate Widget */}
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl w-full text-left">
+            {/* Developer Portfolio & Contact Card */}
+            <div className="p-6 rounded-2xl border border-red-900/20 bg-gradient-to-b from-red-950/5 to-black/30 hover:border-red-500/30 transition-all duration-300 flex flex-col justify-between group shadow-lg">
+              <div>
+                <span className="text-[10px] font-mono text-red-400 uppercase tracking-widest block mb-1">Official Developer</span>
+                <h4 className="text-sm font-display font-bold text-gray-200 mb-2">Developed by {devConfig.name}</h4>
+                <p className="text-xs text-gray-400 leading-relaxed font-sans">
+                  Ingin memiliki website Minecraft yang responsif, modern, dan secepat kilat seperti ini? Hubungi kami sekarang untuk mewujudkannya.
+                </p>
+              </div>
+              <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 pt-4 border-t border-red-950/40">
+                <a
+                  href={`https://wa.me/${devConfig.whatsapp}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-red-400 hover:text-red-300 transition-colors"
+                >
+                  <PhoneCall className="w-3.5 h-3.5" />
+                  <span>WhatsApp</span>
+                </a>
+                <span className="text-gray-700 text-xs">•</span>
+                <a
+                  href={devConfig.portfolio}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-400 hover:text-sky-300 transition-colors group/link"
+                >
+                  <Globe className="w-3.5 h-3.5" />
+                  <span>Web Server Lain</span>
+                  <ExternalLink className="w-3 h-3 opacity-60 group-hover/link:translate-x-0.5 transition-transform" />
+                </a>
+              </div>
+            </div>
+
+            {/* Developer Community Hub Card */}
+            <div className="p-6 rounded-2xl border border-purple-900/20 bg-gradient-to-b from-purple-950/5 to-black/30 hover:border-purple-500/30 transition-all duration-300 flex flex-col justify-between group shadow-lg">
+              <div>
+                <span className="text-[10px] font-mono text-purple-400 uppercase tracking-widest block mb-1">Developer Community</span>
+                <h4 className="text-sm font-display font-bold text-gray-200 mb-2">{devConfig.communityName}</h4>
+                <p className="text-xs text-gray-400 leading-relaxed font-sans">
+                  Mari bergabung bersama jaringan aliansi developer server kami untuk bertukar wawasan, kolaborasi proyek, dan berkembang bersama.
+                </p>
+              </div>
+              <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 pt-4 border-t border-purple-950/40">
+                <a
+                  href={devConfig.communityWebsite}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-purple-400 hover:text-purple-300 transition-colors group/link"
+                >
+                  <Globe className="w-3.5 h-3.5" />
+                  <span>Website Komunitas</span>
+                  <ExternalLink className="w-3 h-3 opacity-60 group-hover/link:translate-x-0.5 transition-transform" />
+                </a>
+                <span className="text-gray-700 text-xs">•</span>
+                <a
+                  href={devConfig.communityDiscord}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-400 hover:text-indigo-300 transition-colors"
+                >
+                  <Users className="w-3.5 h-3.5 text-indigo-500" />
+                  <span>Join Discord</span>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </footer>

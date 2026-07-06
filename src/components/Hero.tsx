@@ -61,13 +61,8 @@ export default function Hero({ onCopySuccess }: HeroProps) {
           transition={{ duration: 0.8, type: 'spring', stiffness: 100 }}
           className="relative w-48 h-48 sm:w-56 sm:h-56 md:w-64 md:h-64 mb-8"
         >
-          {/* Logo Glow Ring */}
-          <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-red-600 via-purple-600 to-blue-500 opacity-30 blur-2xl animate-pulse" />
-          
-          <motion.img 
-            src="/logo.png" 
-            alt="ChaliceSMP Logo" 
-            className="w-full h-full object-contain filter drop-shadow-[0_0_20px_rgba(153,0,0,0.5)]"
+          {/* Floating Container */}
+          <motion.div
             animate={{ 
               y: [0, -12, 0],
             }}
@@ -76,8 +71,21 @@ export default function Hero({ onCopySuccess }: HeroProps) {
               repeat: Infinity,
               ease: "easeInOut"
             }}
-            referrerPolicy="no-referrer"
-          />
+            className="w-full h-full relative"
+          >
+            {/* Logo Glow Ring */}
+            <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-red-600 via-purple-600 to-blue-500 opacity-40 blur-2xl" />
+            
+            {/* Circular Frame Mask */}
+            <div className="absolute inset-0 rounded-full border-2 border-red-500/40 p-1 bg-gradient-to-b from-red-950 via-[#0b0416] to-[#040108] shadow-[0_0_30px_rgba(239,68,68,0.3)] overflow-hidden flex items-center justify-center">
+              <img 
+                src="/logo.png" 
+                alt="ChaliceSMP Logo" 
+                className="w-full h-full object-cover rounded-full"
+                referrerPolicy="no-referrer"
+              />
+            </div>
+          </motion.div>
         </motion.div>
 
         {/* Server Slogan / Welcome Badge */}
