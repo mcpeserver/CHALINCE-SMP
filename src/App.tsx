@@ -27,6 +27,7 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [navbarCopied, setNavbarCopied] = useState(false);
+  const [activePage, setActivePage] = useState<'home' | 'rules' | 'community'>('home');
 
   const [devConfig, setDevConfig] = useState({
     name: "Ran Dev",
@@ -34,7 +35,9 @@ export default function App() {
     portfolio: "https://sfl.gl/x2ic",
     communityName: "Ran Dev Community",
     communityWebsite: "https://community.randev.com",
-    communityDiscord: "https://discord.gg/9KUN2byKRM"
+    communityDiscord: "https://discord.gg/9KUN2byKRM",
+    heroImage: "/hero-bg.webp",
+    logo: "/logo.png"
   });
 
   // Fetch developer API config
@@ -49,7 +52,9 @@ export default function App() {
             portfolio: data.website?.portfolio || "https://sfl.gl/x2ic",
             communityName: data.community?.name || "Ran Dev Community",
             communityWebsite: data.community?.website || "https://community.randev.com",
-            communityDiscord: data.community?.discord || "https://discord.gg/9KUN2byKRM"
+            communityDiscord: data.community?.discord || "https://discord.gg/9KUN2byKRM",
+            heroImage: data.website?.hero_image || "/hero-bg.webp",
+            logo: data.website?.logo || "/logo.png"
           });
         }
       })
@@ -57,6 +62,45 @@ export default function App() {
         console.error("Failed to load developer config:", err);
       });
   }, []);
+
+  // Update HTML Document SEO & Open Graph Tags dynamically
+  useEffect(() => {
+    // 1. Update Title
+    document.title = `${siteConfig.name} - Official Survival War Minecraft Server`;
+
+    // 2. Dynamic Favicon
+    let favicon = document.querySelector("link[rel~='icon']");
+    if (!favicon) {
+      favicon = document.createElement('link');
+      favicon.setAttribute('rel', 'icon');
+      document.getElementsByTagName('head')[0].appendChild(favicon);
+    }
+    favicon.setAttribute('href', '/logo.png');
+
+    // 3. Dynamic Meta & Open Graph Tags
+    const setMetaTag = (property: string, content: string) => {
+      let meta = document.querySelector(`meta[property="${property}"]`) || document.querySelector(`meta[name="${property}"]`);
+      if (!meta) {
+        meta = document.createElement('meta');
+        if (property.startsWith('og:')) {
+          meta.setAttribute('property', property);
+        } else {
+          meta.setAttribute('name', property);
+        }
+        document.getElementsByTagName('head')[0].appendChild(meta);
+      }
+      meta.setAttribute('content', content);
+    };
+
+    setMetaTag('description', siteConfig.description || 'ChaliceSMP adalah server Minecraft independen bergenre Survival War.');
+    setMetaTag('og:title', `${siteConfig.name} - Survival War Minecraft Server`);
+    setMetaTag('og:description', siteConfig.description || 'Mari bermain dan bertualang di dunia ChaliceSMP!');
+    setMetaTag('og:image', '/hero-bg.webp');
+    setMetaTag('og:image:width', '800');
+    setMetaTag('og:image:height', '450');
+    setMetaTag('og:type', 'website');
+    setMetaTag('og:url', window.location.href);
+  }, [devConfig]);
 
   // Monitor scroll for header background, scroll progress, and back to top button
   useEffect(() => {
@@ -100,12 +144,10 @@ export default function App() {
     setTimeout(() => setNavbarCopied(false), 2000);
   };
 
-  const scrollToSection = (id: string) => {
+  const handlePageChange = (page: 'home' | 'rules' | 'community') => {
+    setActivePage(page);
     setMobileMenuOpen(false);
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -120,7 +162,7 @@ export default function App() {
       {/* 2. FIXED HEADER CONTAINER (Watermark + Navbar) */}
       <header className="fixed top-0 left-0 right-0 z-30 flex flex-col">
         {/* TOP WATERMARK BAR */}
-        <div className="w-full bg-gradient-to-r from-red-950 via-purple-950 to-blue-950 text-white py-2 px-4 text-center border-b border-white/5 relative z-40">
+        <div className="hidden sm:block w-full bg-gradient-to-r from-red-950 via-purple-950 to-blue-950 text-white py-2 px-4 text-center border-b border-white/5 relative z-40">
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-x-6 gap-y-1.5 text-xs font-medium">
             <p className="text-gray-200">
               Developed by <span className="text-white font-bold">{devConfig.name}</span> (WhatsApp: <a href={`https://wa.me/${devConfig.whatsapp}`} target="_blank" rel="noopener noreferrer" className="underline hover:text-red-400 font-bold tracking-wide transition-colors">{devConfig.whatsapp}</a>)
@@ -165,7 +207,7 @@ export default function App() {
             
             {/* Logo & Brand Name */}
             <div 
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              onClick={() => handlePageChange('home')}
               className="flex items-center gap-3 cursor-pointer group"
             >
               <div className="relative w-10 h-10 overflow-hidden rounded-full border border-red-900/40 bg-red-950/30 p-0.5 group-hover:border-red-500/50 transition-colors">
@@ -189,26 +231,87 @@ export default function App() {
             {/* Desktop Navigation */}
             <nav className="hidden md:flex items-center gap-8 font-sans font-semibold text-sm text-gray-300">
               <button 
-                onClick={() => scrollToSection('connection')} 
-                className="hover:text-blue-400 transition-colors cursor-pointer flex items-center gap-1.5"
+                onClick={() => handlePageChange('home')} 
+                className={`transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  activePage === 'home' ? 'text-blue-400 font-bold' : 'hover:text-blue-400'
+                }`}
               >
                 <Info className="w-4 h-4 text-blue-500" />
                 <span>Akses Server</span>
               </button>
               <button 
-                onClick={() => scrollToSection('rules')} 
-                className="hover:text-purple-400 transition-colors cursor-pointer flex items-center gap-1.5"
+                onClick={() => handlePageChange('rules')} 
+                className={`transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  activePage === 'rules' ? 'text-purple-400 font-bold' : 'hover:text-purple-400'
+                }`}
               >
                 <BookOpen className="w-4 h-4 text-purple-500" />
                 <span>Peraturan</span>
               </button>
               <button 
-                onClick={() => scrollToSection('community')} 
-                className="hover:text-red-400 transition-colors cursor-pointer flex items-center gap-1.5"
+                onClick={() => handlePageChange('community')} 
+                className={`transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  activePage === 'community' ? 'text-red-400 font-bold' : 'hover:text-red-400'
+                }`}
               >
                 <Users className="w-4 h-4 text-red-500" />
                 <span>Komunitas</span>
               </button>
+
+              {/* Developer & Community Hover Dropdown */}
+              <div className="relative group">
+                <button className="hover:text-sky-400 transition-colors cursor-pointer flex items-center gap-1.5 text-gray-400">
+                  <Globe className="w-4 h-4 text-sky-500" />
+                  <span>Developer Hub</span>
+                </button>
+                {/* Dropdown Menu */}
+                <div className="absolute right-0 top-full mt-2 w-56 rounded-xl border border-gray-800 bg-[#0b0616]/95 backdrop-blur-md p-2 shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
+                  <div className="px-3 py-2 border-b border-gray-800/60 mb-1">
+                    <p className="text-[10px] font-mono uppercase tracking-wider text-gray-500">Official Creator</p>
+                    <p className="text-xs font-bold text-gray-200">{devConfig.name}</p>
+                  </div>
+                  <a 
+                    href={`https://wa.me/${devConfig.whatsapp}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-red-500/10 text-xs text-gray-300 hover:text-red-400 transition-all"
+                  >
+                    <PhoneCall className="w-3.5 h-3.5 text-red-500" />
+                    <span>Hubungi Developer</span>
+                  </a>
+                  <a 
+                    href={devConfig.portfolio}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-sky-500/10 text-xs text-gray-300 hover:text-sky-400 transition-all"
+                  >
+                    <Globe className="w-3.5 h-3.5 text-sky-500" />
+                    <span>Web Server Lain</span>
+                  </a>
+                  <div className="h-[1px] bg-gray-800/60 my-1" />
+                  <div className="px-3 py-1.5">
+                    <p className="text-[10px] font-mono uppercase tracking-wider text-gray-500">Community Links</p>
+                  </div>
+                  <a 
+                    href={devConfig.communityWebsite}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-purple-500/10 text-xs text-gray-300 hover:text-purple-400 transition-all"
+                  >
+                    <Users className="w-3.5 h-3.5 text-purple-500" />
+                    <span>{devConfig.communityName}</span>
+                  </a>
+                  <a 
+                    href={devConfig.communityDiscord}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-indigo-500/10 text-xs text-gray-300 hover:text-indigo-400 transition-all"
+                  >
+                    <Users className="w-3.5 h-3.5 text-indigo-500" />
+                    <span>Discord Developer</span>
+                  </a>
+                </div>
+              </div>
             </nav>
 
             {/* Desktop Action (Quick Copy IP) */}
@@ -252,26 +355,85 @@ export default function App() {
               >
                 <div className="px-4 pt-3 pb-6 space-y-4 flex flex-col font-sans font-semibold text-sm">
                   <button
-                    onClick={() => scrollToSection('connection')}
-                    className="w-full text-left py-2.5 px-4 rounded-xl hover:bg-blue-950/20 text-gray-300 hover:text-blue-400 transition-all flex items-center gap-3"
+                    onClick={() => handlePageChange('home')}
+                    className={`w-full text-left py-2.5 px-4 rounded-xl transition-all flex items-center gap-3 ${
+                      activePage === 'home' ? 'bg-blue-950/30 text-blue-400' : 'hover:bg-blue-950/20 text-gray-300'
+                    }`}
                   >
                     <Info className="w-5 h-5 text-blue-500" />
                     <span>Akses & Koneksi Server</span>
                   </button>
                   <button
-                    onClick={() => scrollToSection('rules')}
-                    className="w-full text-left py-2.5 px-4 rounded-xl hover:bg-purple-950/20 text-gray-300 hover:text-purple-400 transition-all flex items-center gap-3"
+                    onClick={() => handlePageChange('rules')}
+                    className={`w-full text-left py-2.5 px-4 rounded-xl transition-all flex items-center gap-3 ${
+                      activePage === 'rules' ? 'bg-purple-950/30 text-purple-400' : 'hover:bg-purple-950/20 text-gray-300'
+                    }`}
                   >
                     <BookOpen className="w-5 h-5 text-purple-500" />
                     <span>Peraturan Server</span>
                   </button>
                   <button
-                    onClick={() => scrollToSection('community')}
-                    className="w-full text-left py-2.5 px-4 rounded-xl hover:bg-red-950/20 text-gray-300 hover:text-red-400 transition-all flex items-center gap-3"
+                    onClick={() => handlePageChange('community')}
+                    className={`w-full text-left py-2.5 px-4 rounded-xl transition-all flex items-center gap-3 ${
+                      activePage === 'community' ? 'bg-red-950/30 text-red-400' : 'hover:bg-red-950/20 text-gray-300'
+                    }`}
                   >
                     <Users className="w-5 h-5 text-red-500" />
                     <span>Pusat Informasi Komunitas</span>
                   </button>
+
+                  {/* Dynamic Mobile Data Dev & Komunitas Drawer Section */}
+                  <div className="border-t border-gray-800/60 pt-4 mt-2 space-y-3">
+                    <p className="px-4 text-[10px] font-mono uppercase tracking-wider text-gray-500">Developer & Komunitas</p>
+                    
+                    {/* WhatsApp Chat Button */}
+                    <a
+                      href={`https://wa.me/${devConfig.whatsapp}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mx-4 py-2.5 px-4 rounded-xl bg-emerald-950/40 border border-emerald-900/50 hover:bg-emerald-900/60 text-emerald-400 hover:text-white transition-all flex items-center justify-between group"
+                    >
+                      <div className="flex items-center gap-3">
+                        <PhoneCall className="w-5 h-5 text-emerald-500" />
+                        <span className="text-xs font-bold">Chat WhatsApp</span>
+                      </div>
+                      <span className="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-mono">LIVE</span>
+                    </a>
+
+                    {/* Portfolio Website */}
+                    <a
+                      href={devConfig.portfolio}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mx-4 py-2.5 px-4 rounded-xl bg-sky-950/30 border border-sky-900/30 hover:bg-sky-950/50 text-sky-400 hover:text-white transition-all flex items-center gap-3"
+                    >
+                      <Globe className="w-5 h-5 text-sky-500" />
+                      <span className="text-xs font-bold">Web Server Lain</span>
+                    </a>
+
+                    {/* Community Website */}
+                    <a
+                      href={devConfig.communityWebsite}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mx-4 py-2.5 px-4 rounded-xl bg-purple-950/30 border border-purple-900/30 hover:bg-purple-950/50 text-purple-400 hover:text-white transition-all flex items-center gap-3"
+                    >
+                      <Users className="w-5 h-5 text-purple-500" />
+                      <span className="text-xs font-bold">{devConfig.communityName}</span>
+                    </a>
+
+                    {/* Community Discord */}
+                    <a
+                      href={devConfig.communityDiscord}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mx-4 py-2.5 px-4 rounded-xl bg-indigo-950/30 border border-indigo-900/30 hover:bg-indigo-950/50 text-indigo-400 hover:text-white transition-all flex items-center gap-3"
+                    >
+                      <Users className="w-5 h-5 text-indigo-500" />
+                      <span className="text-xs font-bold">Join Discord Developer</span>
+                    </a>
+                  </div>
+
                   <div className="pt-2">
                     <button
                       onClick={handleNavbarCopyIP}
@@ -297,19 +459,49 @@ export default function App() {
         </div>
       </header>
 
-      {/* 4. MAIN LANDING PAGE CONTENT */}
-      <main className="flex-grow pt-16">
-        {/* Hero Section */}
-        <Hero onCopySuccess={triggerToast} />
+      {/* 4. MAIN LANDING PAGE CONTENT - Multi-page SPA system with conditional rendering */}
+      <main className="flex-grow pt-32 sm:pt-36">
+        <AnimatePresence mode="wait">
+          {activePage === 'home' && (
+            <motion.div
+              key="home"
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.25 }}
+            >
+              {/* Hero Section */}
+              <Hero onCopySuccess={triggerToast} />
 
-        {/* Connection Widget Section */}
-        <ConnectionWidget onCopySuccess={triggerToast} />
+              {/* Connection Widget Section */}
+              <ConnectionWidget onCopySuccess={triggerToast} />
+            </motion.div>
+          )}
 
-        {/* Rules Section */}
-        <RulesSection />
+          {activePage === 'rules' && (
+            <motion.div
+              key="rules"
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.25 }}
+            >
+              <RulesSection />
+            </motion.div>
+          )}
 
-        {/* Community Section */}
-        <CommunitySection />
+          {activePage === 'community' && (
+            <motion.div
+              key="community"
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.25 }}
+            >
+              <CommunitySection />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </main>
 
       {/* 5. FOOTER */}
